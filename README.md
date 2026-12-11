@@ -1,1 +1,2 @@
 # speedtestbymrjajko
+prosty spededtest
