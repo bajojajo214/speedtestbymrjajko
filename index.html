@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Speedtest from mrjajko - Sprawdź prędkość swojego internetu!</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    color: #333;
+    background: #2a5d8f url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='4' height='4' fill='%232a5d8f'/><rect width='2' height='2' fill='%23306a9f'/><rect x='2' y='2' width='2' height='2' fill='%23306a9f'/></svg>");
+  }
+  #wrapper {
+    width: 760px;
+    max-width: 96%;
+    margin: 15px auto;
+    background: #fff;
+    border: 1px solid #1a3d5f;
+    box-shadow: 0 0 12px #0a1f33;
+  }
+  #header {
+    background: #1e73be;
+    background: linear-gradient(#4ea0e8, #1e73be 50%, #165a9a 51%, #1e73be);
+    border-bottom: 3px solid #ff9900;
+    padding: 12px 18px;
+    color: #fff;
+  }
+  #header h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 32px;
+    text-shadow: 2px 2px 3px #0a2a4a;
+    letter-spacing: -1px;
+  }
+  #header h1 span { color: #ffcc33; font-style: italic; }
+  #header .slogan { font-size: 11px; margin-top: 2px; text-shadow: 1px 1px #0a2a4a; }
+  #nav {
+    background: linear-gradient(#fafafa, #d8d8d8);
+    border-bottom: 1px solid #aaa;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    overflow: hidden;
+  }
+  #nav li { float: left; }
+  #nav a {
+    display: block;
+    padding: 7px 16px;
+    color: #1a4f8a;
+    font-weight: bold;
+    text-decoration: none;
+    border-right: 1px solid #bbb;
+  }
+  #nav a:hover { background: #ffcc33; color: #000; }
+  #content { padding: 15px 18px; }
+  h2 {
+    font-size: 15px;
+    color: #1a4f8a;
+    border-bottom: 1px dotted #1a4f8a;
+    padding-bottom: 3px;
+    margin: 0 0 10px 0;
+  }
+  .box {
+    border: 1px solid #b5c9de;
+    background: linear-gradient(#ffffff, #e9f1fa);
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+  }
+  .btn {
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    padding: 9px 26px;
+    border: 1px solid #b35c00;
+    border-radius: 6px;
+    cursor: pointer;
+    text-shadow: 1px 1px 1px #8a4500;
+    background: linear-gradient(#ffc04d, #ff9900 50%, #f08000 51%, #ff9f1a);
+    box-shadow: inset 0 1px 0 #ffe0a0, 0 2px 3px #999;
+  }
+  .btn:hover { background: linear-gradient(#ffd070, #ffa51a 50%, #f58a00 51%, #ffae33); }
+  .btn:active { box-shadow: inset 0 2px 4px #a05000; }
+  .btn:disabled { filter: grayscale(0.8); cursor: wait; }
+  .btn.blue {
+    border-color: #123e6b;
+    text-shadow: 1px 1px 1px #0a2a4a;
+    background: linear-gradient(#5aa8ee, #1e73be 50%, #165a9a 51%, #2a80cc);
+    box-shadow: inset 0 1px 0 #a0d0ff, 0 2px 3px #999;
+    font-size: 12px;
+    padding: 6px 16px;
+  }
+  table.results { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.results td, table.results th {
+    border: 1px solid #b5c9de;
+    padding: 8px;
+    text-align: center;
+  }
+  table.results th {
+    background: linear-gradient(#e6eef8, #c9daee);
+    color: #1a4f8a;
+    font-size: 11px;
+  }
+  table.results td .big {
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: bold;
+    color: #1e73be;
+  }
+  table.results td .unit { font-size: 10px; color: #666; }
+  table.results td .max { font-size: 10px; color: #444; display: block; margin-top: 4px; border-top: 1px dotted #b5c9de; padding-top: 3px; }
+  table.results td .max b { color: #c00; }
+  #barwrap {
+    border: 1px solid #7a95b0;
+    background: #fff;
+    height: 20px;
+    margin-top: 10px;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px #aaa;
+  }
+  #bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(#a6e88a, #5cb83a 50%, #4aa52a 51%, #6cc04a);
+    transition: width 0.2s;
+  }
+  #status { margin-top: 6px; font-style: italic; color: #555; min-height: 16px; }
+  #devbox {
+    background: #fffbe0;
+    border: 1px dashed #d6b800;
+    padding: 8px 10px;
+    margin-bottom: 15px;
+    font-size: 12px;
+  }
+  #devbox b { color: #1a4f8a; }
+  #ipbox {
+    background: #fffbe0;
+    border: 1px dashed #d6b800;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  #ipval, #ipcover {
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 18px;
+  }
+  #ipval { color: #c00; }
+  #ipcover { color: #888; letter-spacing: 2px; }
+  .hidden { display: none; }
+  #ad {
+    display: flex;
+    align-items: center;
+    margin: 10px 0 12px 0;
+    padding: 8px 10px;
+    border: 2px solid #ff9900;
+    background: linear-gradient(#fff8dc, #ffe9a8);
+    border-radius: 6px;
+    position: relative;
+    box-shadow: 0 2px 4px #aaa;
+  }
+  #ad .adlabel {
+    position: absolute; top: -9px; left: 10px;
+    background: #ff9900; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 3px; letter-spacing: 1px;
+  }
+  #ad .favwrap {
+    flex: none; width: 48px; height: 48px; margin-right: 12px;
+    background: #fff; border: 1px solid #b5c9de; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 3px #ccc;
+  }
+  #ad .favwrap:hover { border-color: #ff9900; box-shadow: 0 0 6px #ff9900; }
+  #ad .favwrap img { width: 32px; height: 32px; display: block; }
+  #ad .favwrap .fallback { font-family: Georgia, serif; font-weight: bold; font-size: 26px; color: #1e73be; }
+  #ad .adtext { flex: 1; font-size: 12px; line-height: 1.4; }
+  #ad .adtext a { color: #1a4f8a; font-size: 15px; font-weight: bold; }
+  #adStatus { color: #555; font-size: 10px; font-style: italic; }
+  #adStatus.ok { color: #2a8a1a; }
+  #ad .adgo {
+    flex: none; margin-left: 10px; text-decoration: none; color: #fff; font-weight: bold;
+    font-size: 11px; padding: 6px 12px; border: 1px solid #b35c00; border-radius: 5px;
+    background: linear-gradient(#ffc04d, #ff9900 50%, #f08000 51%, #ff9f1a);
+    text-shadow: 1px 1px 1px #8a4500;
+  }
+  .blink { animation: blink 1s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  table.rec { width: 100%; border-collapse: collapse; }
+  table.rec td { border-bottom: 1px dotted #b5c9de; padding: 6px 4px; }
+  table.rec td.v { text-align: right; font-weight: bold; color: #c00; }
+  .link { color: #1a4f8a; text-decoration: underline; cursor: pointer; font-size: 11px; background: none; border: 0; padding: 6px 0 0; font-family: inherit; }
+  .new {
+    background: #ff3300;
+    color: #fff;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 1px 4px;
+    border-radius: 3px;
+    vertical-align: super;
+  }
+  #footer {
+    background: #e8e8e8;
+    border-top: 1px solid #aaa;
+    padding: 10px;
+    text-align: center;
+    font-size: 10px;
+    color: #666;
+  }
+  #footer a { color: #1a4f8a; }
+  .counter {
+    display: inline-block;
+    background: #000;
+    color: #0f0;
+    font-family: "Courier New", monospace;
+    padding: 1px 6px;
+    border: 2px inset #888;
+    letter-spacing: 2px;
+  }
+  marquee { color: #c00; font-weight: bold; }
+  @media (max-width: 520px) {
+    #nav li { float: none; }
+    #nav a { border-right: 0; border-bottom: 1px solid #bbb; }
+    #header h1 { font-size: 24px; }
+    table.results td .big { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrapper">
+
+  <div id="header">
+    <h1>Speedtest <span>from mrjajko</span></h1>
+    <div class="slogan">Sprawdź prędkość swojego internetu - szybko, darmowo, bez rejestracji!</div>
+  </div>
+
+  <ul id="nav">
+    <li><a href="#">Strona główna</a></li>
+    <li><a href="#test">Test prędkości</a></li>
+    <li><a href="#rekordy">Rekordy</a></li>
+    <li><a href="#ip">Mój adres IP</a></li>
+    <li><a href="#">Kontakt</a></li>
+  </ul>
+
+  <div id="content">
+
+    <div id="ad">
+      <span class="adlabel">REKLAMA</span>
+      <a class="favwrap" id="adFavLink" href="https://xkarolx.pl" target="_blank" rel="noopener" title="Przejdź do xkarolx.pl">
+        <span class="fallback" id="adFallback">x</span>
+      </a>
+      <div class="adtext">
+        <a href="https://xkarolx.pl" target="_blank" rel="noopener">xkarolx.pl</a><br>
+        <span id="adStatus"><span class="blink">&#9679;</span> łączenie ze stroną xkarolx.pl...</span>
+      </div>
+      <a class="adgo" href="https://xkarolx.pl" target="_blank" rel="noopener">ODWIEDŹ &raquo;</a>
+    </div>
+
+    <marquee scrollamount="4">&raquo;&raquo; Witamy w Speedtest from mrjajko! Sprawdź ile naprawdę masz Mb/s od swojego dostawcy internetu! &laquo;&laquo;</marquee>
+
+    <div id="devbox">
+      Wykryto urządzenie: <b id="devName">...</b>
+      <span id="devSub"></span>
+    </div>
+
+    <a name="test"></a>
+    <h2>&#9658; Test prędkości internetu <span class="new">NOWOŚĆ</span></h2>
+    <div class="box">
+      <p style="margin-top:0">Kliknij przycisk poniżej, aby zmierzyć <b>ping</b>, prędkość <b>pobierania</b> (download) i <b>wysyłania</b> (upload). Test trwa około 20 sekund.</p>
+      <div style="text-align:center">
+        <button id="startBtn" class="btn">&#9654; START TESTU</button>
+      </div>
+      <div id="barwrap"><div id="bar"></div></div>
+      <div id="status">Gotowy do testu.</div>
+
+      <table class="results">
+        <tr>
+          <th>PING</th>
+          <th>POBIERANIE (Download)</th>
+          <th>WYSYŁANIE (Upload)</th>
+        </tr>
+        <tr>
+          <td><span class="big" id="ping">--</span><br><span class="unit">ms</span>
+              <span class="max">min: <b id="pingMin">--</b> ms</span></td>
+          <td><span class="big" id="down">--</span><br><span class="unit">Mb/s</span>
+              <span class="max">MAX: <b id="downMax">--</b> Mb/s</span></td>
+          <td><span class="big" id="up">--</span><br><span class="unit">Mb/s</span>
+              <span class="max">MAX: <b id="upMax">--</b> Mb/s</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <a name="rekordy"></a>
+    <h2>&#9658; Maksymalne osiągi <span id="recDev" style="font-weight:normal;color:#666;font-size:11px"></span></h2>
+    <div class="box">
+      <table class="rec">
+        <tr><td>Najlepsze pobieranie</td><td class="v" id="recDown">--</td></tr>
+        <tr><td>Najlepsze wysyłanie</td><td class="v" id="recUp">--</td></tr>
+        <tr><td>Najniższy ping</td><td class="v" id="recPing">--</td></tr>
+        <tr><td>Liczba testów</td><td class="v" id="recCount">0</td></tr>
+      </table>
+      <button class="link" id="resetRec">Wyzeruj rekordy</button>
+    </div>
+
+    <a name="ip"></a>
+    <h2>&#9658; Jaki jest mój adres IP?</h2>
+    <div class="box">
+      <p style="margin-top:0">Twój adres IP jest ukryty ze względów bezpieczeństwa. Kliknij przycisk, aby go odkryć.</p>
+      <div id="ipbox">
+        Twój adres IP:
+        <span id="ipcover">***.***.***.***</span>
+        <span id="ipval" class="hidden"></span>
+      </div>
+      <p style="text-align:center; margin-bottom:0">
+        <button id="ipBtn" class="btn blue">Odkryj mój adres IP</button>
+      </p>
+    </div>
+
+    <p style="text-align:center">
+      Odwiedzin: <span class="counter" id="counter">0013337</span>
+    </p>
+  </div>
+
+  <div id="footer">
+    Najlepiej wyświetlane w Internet Explorer 8 i Firefox 3.6, rozdzielczość 1024x768.<br>
+    &copy; 2010 Speedtest from mrjajko. Wszelkie prawa zastrzeżone. | <a href="#">Regulamin</a> | <a href="#">Polityka prywatności</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Wykrywanie urządzenia ----------
+  function detectDevice() {
+    var ua = navigator.userAgent || "";
+    var touch = (navigator.maxTouchPoints || 0) > 1;
+    var type = "pc", os = "nieznany system";
+
+    if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch)) { type = "tablet"; os = "iPadOS"; }
+    else if (/iPhone|iPod/i.test(ua)) { type = "phone"; os = "iOS"; }
+    else if (/Android/i.test(ua)) { type = /Mobile/i.test(ua) ? "phone" : "tablet"; os = "Android"; }
+    else if (/Windows Phone/i.test(ua)) { type = "phone"; os = "Windows Phone"; }
+    else if (/Windows/i.test(ua)) os = "Windows";
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+    else if (/CrOS/i.test(ua)) os = "ChromeOS";
+    else if (/Linux/i.test(ua)) os = "Linux";
+
+    var br = "przeglądarka";
+    if (/Edg\//.test(ua)) br = "Edge";
+    else if (/OPR\/|Opera/.test(ua)) br = "Opera";
+    else if (/Firefox|FxiOS/.test(ua)) br = "Firefox";
+    else if (/Chrome|CriOS/.test(ua)) br = "Chrome";
+    else if (/Safari/.test(ua)) br = "Safari";
+
+    var names = { phone: "TELEFON", tablet: "TABLET", pc: "KOMPUTER" };
+    return { type: type, label: names[type], os: os, browser: br };
+  }
+  var dev = detectDevice();
+  $("devName").innerHTML = dev.label;
+  var sub = " (" + dev.os + ", " + dev.browser + ", ekran " + screen.width + "x" + screen.height;
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && conn.effectiveType) sub += ", " + conn.effectiveType.toUpperCase();
+  $("devSub").innerHTML = sub + ")";
+  $("recDev").innerHTML = "(" + dev.label.toLowerCase() + ")";
+
+  // ---------- Rekordy (osobno dla telefonu / tabletu / komputera) ----------
+  var KEY = "mrjajko_speedtest_" + dev.type;
+  function loadRec() {
+    try { var r = JSON.parse(localStorage.getItem(KEY)); if (r) return r; } catch (e) {}
+    return { down: 0, up: 0, ping: null, count: 0 };
+  }
+  function saveRec(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+  var rec = loadRec();
+  function fmt(n) { return n >= 100 ? n.toFixed(0) : n.toFixed(2); }
+  function renderRec() {
+    $("recDown").innerHTML = rec.down ? fmt(rec.down) + " Mb/s" : "--";
+    $("recUp").innerHTML = rec.up ? fmt(rec.up) + " Mb/s" : "--";
+    $("recPing").innerHTML = rec.ping !== null ? rec.ping.toFixed(0) + " ms" : "--";
+    $("recCount").innerHTML = rec.count;
+  }
+  renderRec();
+  $("resetRec").onclick = function () {
+    rec = { down: 0, up: 0, ping: null, count: 0 };
+    saveRec(rec); renderRec();
+  };
+
+  // ---------- IP (ukryty do kliknięcia) ----------
+  // Strona statyczna nie zna Twojego IP, więc pytamy zewnętrzną usługę.
+  // Próbujemy po kolei kilku - rzadko blokowanych przez adblocki.
+  var IP_SOURCES = [
+    function () {
+      return fetch("https://www.cloudflare.com/cdn-cgi/trace", { cache: "no-store" })
+        .then(function (r) { return r.text(); })
+        .then(function (t) { var m = t.match(/^ip=(.+)$/m); if (!m) throw 0; return m[1].trim(); });
+    },
+    function () {
+      return fetch("https://api64.ipify.org?format=json", { cache: "no-store" })
+        .then(function (r) { return r.json(); }).then(function (d) { return d.ip; });
+    },
+    function () {
+      return fetch("https://ipapi.co/json/", { cache: "no-store" })
+        .then(function (r) { return r.json(); }).then(function (d) { if (!d.ip) throw 0; return d.ip; });
+    },
+    function () {
+      return fetch("https://api.ip.sb/ip", { cache: "no-store" })
+        .then(function (r) { return r.text(); }).then(function (t) { return t.trim(); });
+    }
+  ];
+  function getIp() {
+    var i = 0;
+    return new Promise(function (resolve, reject) {
+      (function next() {
+        if (i >= IP_SOURCES.length) { reject(); return; }
+        IP_SOURCES[i++]().then(resolve).catch(next);
+      })();
+    });
+  }
+
+  var ipText = null, ipVisible = false;
+  function renderIp() {
+    if (ipVisible) {
+      $("ipval").innerHTML = ipText;
+      $("ipcover").className = "hidden";
+      $("ipval").className = "";
+      $("ipBtn").innerHTML = "Ukryj mój adres IP";
+    } else {
+      $("ipval").className = "hidden";
+      $("ipcover").className = "";
+      $("ipBtn").innerHTML = "Odkryj mój adres IP";
+    }
+  }
+  $("ipBtn").onclick = function () {
+    var btn = $("ipBtn");
+    if (ipVisible) { ipVisible = false; renderIp(); return; }
+    if (ipText) { ipVisible = true; renderIp(); return; }
+    btn.disabled = true; btn.innerHTML = "Pobieranie...";
+    getIp()
+      .then(function (ip) { ipText = ip; ipVisible = true; renderIp(); })
+      .catch(function () {
+        $("ipcover").innerHTML = "nie udało się pobrać IP";
+        btn.innerHTML = "Spróbuj ponownie";
+      })
+      .then(function () { btn.disabled = false; });
+  };
+
+  // ---------- Reklama: łączy się z xkarolx.pl i pobiera jej favicon ----------
+  (function () {
+    var link = $("adFavLink"), st = $("adStatus");
+    var cands = [
+      "https://xkarolx.pl/favicon.ico",
+      "https://xkarolx.pl/favicon.png",
+      "https://xkarolx.pl/apple-touch-icon.png",
+      "https://www.google.com/s2/favicons?domain=xkarolx.pl&sz=64",
+      "https://icons.duckduckgo.com/ip3/xkarolx.pl.ico"
+    ];
+    var i = 0;
+    function tryNext() {
+      if (i >= cands.length) {
+        st.innerHTML = "xkarolx.pl - kliknij, aby odwiedzić stronę";
+        return;
+      }
+      var img = new Image();
+      var src = cands[i++];
+      img.onload = function () {
+        if (img.naturalWidth < 2) { tryNext(); return; }
+        $("adFallback").className = "hidden";
+        img.alt = "xkarolx.pl";
+        link.appendChild(img);
+        st.className = "ok";
+        st.innerHTML = "&#10004; połączono ze stroną xkarolx.pl";
+      };
+      img.onerror = tryNext;
+      img.src = src;
+    }
+    tryNext();
+  })();
+
+  // ---------- Speed test ----------
+  // Serwery testowe (po kolei, aż któryś zadziała):
+  //  1) własna domena (GitHub Pages) - plik test.bin obok index.html, adblock tego nie rusza
+  //  2) Cloudflare - zapasowo, gdyby test.bin nie był dostępny (np. strona otwarta z dysku)
+  var BASE = location.href.split("#")[0].split("?")[0];
+  function rnd() { return "r=" + Math.random().toString(36).slice(2); }
+
+  var PING_SOURCES = [
+    { name: "GitHub Pages", method: "HEAD", url: function () { return BASE + "?" + rnd(); } },
+    { name: "Cloudflare", method: "GET", url: function () { return "https://speed.cloudflare.com/__down?bytes=0&" + rnd(); } }
+  ];
+  var DL_SOURCES = [
+    { name: "GitHub Pages", url: function () { return new URL("test.bin", BASE).href + "?" + rnd(); } },
+    { name: "Cloudflare", url: function () { return "https://speed.cloudflare.com/__down?bytes=25000000&" + rnd(); } }
+  ];
+  var UP_SOURCES = [
+    { name: "Cloudflare", url: function () { return "https://speed.cloudflare.com/__up?" + rnd(); } },
+    { name: "GitHub Pages", url: function () { return BASE + "?" + rnd(); } }
+  ];
+
+  function setBar(p) { $("bar").style.width = Math.max(0, Math.min(100, p)) + "%"; }
+  function setStatus(t) { $("status").innerHTML = t; }
+
+  function pingOnce(src) {
+    var t0 = performance.now();
+    return fetch(src.url(), { method: src.method, cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.arrayBuffer().then(function () { return performance.now() - t0; });
+    });
+  }
+
+  function testPing() {
+    var si = 0;
+    function trySrc() {
+      if (si >= PING_SOURCES.length) return Promise.reject(new Error("ping"));
+      var src = PING_SOURCES[si++], times = [], i = 0, total = 9;
+      function next() {
+        if (i >= total) {
+          times.sort(function (a, b) { return a - b; });
+          return Promise.resolve({
+            min: times[0],
+            avg: times.reduce(function (a, b) { return a + b; }, 0) / times.length,
+            server: src.name
+          });
+        }
+        return pingOnce(src).then(function (dt) {
+          if (i > 0) times.push(dt);
+          i++;
+          setBar((i / total) * 15);
+          return next();
+        });
+      }
+      return next().catch(trySrc);
+    }
+    return trySrc();
+  }
+
+  // pobieranie z jednego źródła; zwraca { avg, max, server }
+  function downloadFrom(src) {
+    var duration = 8000, threads = 4, bytes = 0, stop = false, failed = false;
+    var start = performance.now();
+    var samples = [], peak = 0;
+
+    function worker() {
+      function loop() {
+        if (stop || failed) return Promise.resolve();
+        return fetch(src.url(), { cache: "no-store" })
+          .then(function (resp) {
+            if (!resp.ok) { failed = true; return; }
+            if (!resp.body || !resp.body.getReader) {
+              return resp.arrayBuffer().then(function (b) { bytes += b.byteLength; });
+            }
+            var reader = resp.body.getReader();
+            function pump() {
+              return reader.read().then(function (res) {
+                if (res.done || stop) { if (!res.done) reader.cancel(); return; }
+                bytes += res.value.length;
+                return pump();
+              });
+            }
+            return pump();
+          })
+          .then(loop);
+      }
+      return loop().catch(function () { if (bytes === 0) failed = true; });
+    }
+    for (var i = 0; i < threads; i++) worker();
+
+    return new Promise(function (resolve, reject) {
+      var timer = setInterval(function () {
+        var now = performance.now(), el = now - start;
+        if ((failed && bytes === 0) || (el > 4000 && bytes === 0)) {
+          stop = true; clearInterval(timer); reject(new Error("dl")); return;
+        }
+        samples.push({ t: now, b: bytes });
+        while (samples.length > 1 && now - samples[0].t > 1000) samples.shift();
+        var s0 = samples[0];
+        var inst = el > 1000 ? ((bytes - s0.b) * 8) / ((now - s0.t) / 1000) / 1e6 : 0;
+        if (inst > peak) peak = inst;
+        var avg = (bytes * 8) / (el / 1000) / 1e6;
+        $("down").innerHTML = fmt(avg);
+        $("downMax").innerHTML = fmt(peak);
+        setBar(15 + (el / duration) * 45);
+        if (el >= duration) {
+          stop = true; clearInterval(timer);
+          resolve({ avg: avg, max: Math.max(peak, avg), server: src.name });
+        }
+      }, 200);
+    });
+  }
+
+  function testDownload() {
+    var si = 0;
+    function trySrc() {
+      if (si >= DL_SOURCES.length) return Promise.reject(new Error("dl"));
+      var src = DL_SOURCES[si++];
+      setStatus("Testowanie prędkości pobierania... (" + src.name + ")");
+      return downloadFrom(src).catch(trySrc);
+    }
+    return trySrc();
+  }
+
+  // wysyłanie do jednego źródła; zwraca { avg, max, server }
+  function uploadTo(src) {
+    var duration = 8000, threads = 3, sent = 0, stop = false;
+    var chunk = new Uint8Array(1024 * 1024);
+    for (var k = 0; k < chunk.length; k += 65536) {
+      crypto.getRandomValues(chunk.subarray(k, Math.min(k + 65536, chunk.length)));
+    }
+    var blob = new Blob([chunk]);
+    var start = performance.now();
+    var samples = [], peak = 0;
+
+    function worker() {
+      (function send() {
+        if (stop) return;
+        var xhr = new XMLHttpRequest(), last = 0;
+        xhr.open("POST", src.url(), true);
+        xhr.upload.onprogress = function (e) { sent += e.loaded - last; last = e.loaded; };
+        xhr.onload = function () { sent += blob.size - last; last = blob.size; };
+        xhr.onloadend = function () { setTimeout(send, last === 0 ? 300 : 0); };
+        xhr.send(blob);
+      })();
+    }
+    for (var i = 0; i < threads; i++) worker();
+
+    return new Promise(function (resolve, reject) {
+      var timer = setInterval(function () {
+        var now = performance.now(), el = now - start;
+        if (el > 3000 && sent < 10000) { stop = true; clearInterval(timer); reject(new Error("ul")); return; }
+        samples.push({ t: now, b: sent });
+        while (samples.length > 1 && now - samples[0].t > 1000) samples.shift();
+        var s0 = samples[0];
+        var inst = el > 1000 ? ((sent - s0.b) * 8) / ((now - s0.t) / 1000) / 1e6 : 0;
+        if (inst > peak) peak = inst;
+        var avg = (sent * 8) / (el / 1000) / 1e6;
+        $("up").innerHTML = fmt(avg);
+        $("upMax").innerHTML = fmt(peak);
+        setBar(60 + (el / duration) * 40);
+        if (el >= duration) {
+          stop = true; clearInterval(timer);
+          resolve({ avg: avg, max: Math.max(peak, avg), server: src.name });
+        }
+      }, 200);
+    });
+  }
+
+  function testUpload() {
+    var si = 0;
+    function trySrc() {
+      if (si >= UP_SOURCES.length) return Promise.resolve({ none: true, avg: 0, max: 0 });
+      var src = UP_SOURCES[si++];
+      setStatus("Testowanie prędkości wysyłania... (" + src.name + ")");
+      return uploadTo(src).catch(trySrc);
+    }
+    return trySrc();
+  }
+
+  $("startBtn").onclick = function () {
+    var btn = $("startBtn");
+    btn.disabled = true;
+    btn.innerHTML = "Trwa test...";
+    ["ping", "down", "up", "pingMin", "downMax", "upMax"].forEach(function (id) { $(id).innerHTML = "--"; });
+    setBar(0);
+
+    var result = {};
+    setStatus("Mierzenie pingu...");
+    testPing()
+      .then(function (p) {
+        result.ping = p;
+        $("ping").innerHTML = p.avg.toFixed(0);
+        $("pingMin").innerHTML = p.min.toFixed(0);
+        return testDownload();
+      })
+      .then(function (d) {
+        result.down = d;
+        return testUpload();
+      })
+      .then(function (u) {
+        result.up = u;
+        setBar(100);
+
+        var broke = [];
+        if (result.down.max > rec.down) { rec.down = result.down.max; broke.push("pobieranie"); }
+        if (!u.none && u.max > rec.up) { rec.up = u.max; broke.push("wysyłanie"); }
+        if (rec.ping === null || result.ping.min < rec.ping) { rec.ping = result.ping.min; broke.push("ping"); }
+        rec.count++;
+        saveRec(rec); renderRec();
+
+        if (u.none) { $("up").innerHTML = "brak"; $("upMax").innerHTML = "--"; }
+
+        setStatus("<b style='color:#2a8a1a'>Test zakończony!</b> " +
+          (broke.length && rec.count > 1 ? "<b style='color:#c00'>NOWY REKORD: " + broke.join(", ") + "!</b> " : "") +
+          "<br>Serwery: ping - " + result.ping.server + ", pobieranie - " + result.down.server +
+          ", wysyłanie - " + (u.none ? "niedostępne" : u.server) + ". Kliknij ponownie, aby powtórzyć.");
+      })
+      .catch(function () {
+        setStatus("<b style='color:#c00'>Błąd testu.</b> Nie udało się połączyć z żadnym serwerem testowym. " +
+          "Sprawdź, czy plik <b>test.bin</b> jest w repozytorium obok index.html i czy masz internet, po czym spróbuj ponownie.");
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.innerHTML = "&#9654; START TESTU";
+      });
+  };
+
+  // licznik odwiedzin (dla klimatu)
+  var c = 13337 + Math.floor(Math.random() * 500);
+  $("counter").innerHTML = ("0000000" + c).slice(-7);
+})();
+</script>
+</body>
+</html>
